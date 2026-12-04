@@ -18,7 +18,7 @@ public sealed class ProductController : ControllerBase
         _service = service;
     }
 
-    // GET /api/v1/products
+    
     [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(

@@ -5,4 +5,7 @@
     <Project Path="src/KodaStore.Domain/KodaStore.Domain.csproj" />
     <Project Path="src/KodaStore.Infrastructure/KodaStore.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/test/">
+    <Project Path="src/test/KodaStore.UnitTests/KodaStore.UnitTests.csproj" />
+  </Folder>
 </Solution>

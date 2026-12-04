@@ -11,6 +11,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Http.Resilience;
+using KodaStore.Infrastructure.Caching;
+using Microsoft.Extensions.Caching.Distributed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +23,19 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddApplication();
+
+if (builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddDistributedMemoryCache();
+}
+else
+{
+    builder.Services.AddRedisCaching(builder.Configuration);
+}
+
+
 builder.Services.AddInfrastructure(builder.Configuration);
+// builder.Services.AddRedisCaching(builder.Configuration);
 
 var jwtOption = builder.Configuration
     .GetSection(JwtOptions
@@ -171,11 +186,72 @@ builder.Services.AddAuthorization(options =>
     });
 });
 
+
+// if (builder.Environment.IsDevelopment)
+// {
+//     builder.Services.AddHttpClient("Shipping", client =>
+//     {
+//         var baseUrl = builder.Configuration["ExternalServices:Shipping:BaseUrl"];
+//         client.BaseAddress = new Uri(baseUrl ?? throw new InvalidOperationException("Shipping baseUrl belum tersedia"));
+//         client.Timeout = Timeout.InfiniteTimeSpan;
+//     }).AddStandardResilienceHandler(option =>
+//     {
+//        option.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(12);
+
+//        option.AttemptTimeout.Timeout = TimeSpan.FromSeconds(3);
+//        option.Retry.MaxRetryAttempts = 2;
+//        option.Retry.Delay = TimeSpan.FromMilliseconds(500);
+//        option.Retry.UseJitter = true;
+//        option.Retry.DisableForUnsafeHttpMethods();
+
+//        option.CircuitBreaker.FailureRatio = 0.5;
+//        option.CircuitBreaker.MinimumThroughput = 4;
+//        option.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(20);
+//        option.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(10);
+//     });
+// }
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    if(app.Environment.IsDevelopment()){
+    app.MapGet("/api/dev/redis-test", async (
+            IDistributedCache cache,
+            CancellationToken ct) =>
+        {
+            const string key = "connection-test";
+            const string message = "Redis connection successful";
+
+            await cache.SetStringAsync(
+                key,
+                message,
+                new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpirationRelativeToNow =
+                        TimeSpan.FromMinutes(5)
+                },
+                ct);
+
+            var result = await cache.GetStringAsync(key, ct);
+
+            if (result != message)
+            {
+                return Results.Problem(
+                    statusCode: 503,
+                    detail: "Redis verification failed.");
+            }
+
+            return Results.Ok(new
+            {
+                status = "Connected",
+                key,
+                value = result
+            });
+        });
+    }
+
     using var scope = app.Services.CreateScope();
 
     var roleManager = scope.ServiceProvider
@@ -187,11 +263,11 @@ if (app.Environment.IsDevelopment())
     var bootstrapAdminEmail = app.Configuration[
         "RoleBootstrap:AdminEmail"];
 
-    await RoleSeedData.SeedAsync(
-        roleManager,
-        userManager,
-        bootstrapAdminEmail);
-    app.MapOpenApi();
+    // await RoleSeedData.SeedAsync(
+    //     roleManager,
+    //     userManager,
+    //     bootstrapAdminEmail);
+    // app.MapOpenApi();
 }
 else
 {
@@ -217,3 +293,5 @@ app.MapControllerRoute(
 );
 
 app.Run();
+
+public partial class Program{}

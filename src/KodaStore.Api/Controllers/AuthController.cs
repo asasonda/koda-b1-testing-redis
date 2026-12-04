@@ -74,15 +74,12 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
             });
         }
 
-        // var user = result.User!;
         var session = await _refreshTokenService
             .CreateSessionAsync(result.User, ct);
 
         WriteRefreshCookie(session.RawRefreshToken, session.RefreshExpiredAtUtc);
 
         Response.Headers.CacheControl = "no-store";
-
-        // var issueToken = _jwtTokenService.IssueAccessToken(user);
 
         var response = new LoginResponse(Message: "Akun berhasil diverifikasi",
             User: session.User,
@@ -94,7 +91,6 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
         return Ok(response);
     }
 
-    // ======ME================
     [Authorize]
     [HttpGet("me")]
     [ProducesResponseType(typeof(CurrentUserResponse), StatusCodes.Status200OK)]
@@ -122,7 +118,6 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
         return Ok(response);
     }
 
-    // Refresh
     [AllowAnonymous]
     [EnableRateLimiting("auth-refresh")]
     [HttpPost("refresh")]
@@ -173,7 +168,6 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
             ExpiresAtUtc: session.AccessToken.ExpiredAtUtc));
     }
 
-    // LOGOUT
     [AllowAnonymous]
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -200,7 +194,6 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
         return NoContent();
     }
 
-    // HELPER
     private void WriteRefreshCookie(string rawRefreshToken, DateTimeOffset expiresAtUtc)
     {
         Response.Cookies.Append(RefreshCookieName, rawRefreshToken, new CookieOptions

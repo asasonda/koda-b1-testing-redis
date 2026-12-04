@@ -3,13 +3,22 @@ using KodaStore.Application.DTOs;
 using KodaStore.Domain.Entities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
+using System.Text;
+using System.Security.Cryptography;
+using KodaStore.Infrastructure.Persistence.Entities;
 
 namespace KodaStore.Application.Repositories;
 
 public sealed class EfOrderRepository : IOrderRepository
 {
     private readonly AppDbContext _db;
-    public EfOrderRepository(AppDbContext db) => _db = db;
+    private readonly ILogger<EfOrderRepository> _logger;
+    public EfOrderRepository(AppDbContext db, ILogger<EfOrderRepository> logger) {
+         _db = db; 
+         _logger = logger;
+    }
 
     public async Task<OrderDetailResponse?> ConfirmAsync(long id, CancellationToken ct)
     {
@@ -23,6 +32,7 @@ public sealed class EfOrderRepository : IOrderRepository
 
     public async Task<OrderDetailResponse> CreateAsync(CreateOrderRequest request, CancellationToken ct)
     {
+        var requestHash = ComputeRequestHash(request);
         var orderNumber = request.OrderNumber.Trim().ToUpperInvariant();
 
         if (await _db.Orders.AnyAsync(o => o.OrderNumber == orderNumber, ct))
@@ -96,4 +106,38 @@ public sealed class EfOrderRepository : IOrderRepository
 
         return new OrderDetailResponse(order.OrderId, order.OrderNumber, order.OrderDate, order.Status, items.Sum(i => i.Subtotal), items);
     }
+
+
+    private static string ComputeRequestHash(CreateOrderRequest request)
+    {
+        var normalizedRequest = new
+        {
+            OrderNumber = request.OrderNumber
+                .Trim()
+                .ToUpperInvariant(),
+
+            Items = request.Items.Select(i => new
+            {
+                ProductCode = i.ProductCode
+                    .Trim()
+                    .ToUpperInvariant(),
+                i.Quantity
+            }).ToArray()
+        };
+
+        var json = JsonSerializer.Serialize(normalizedRequest);
+        var bytes = Encoding.UTF8.GetBytes(json);
+        var hash = SHA256.HashData(bytes);
+        return Convert.ToHexString(hash);
+    }
+    
+    // private Task<OrderIdempotencyRequest?> FindRequestAsync(Guid userId, Guid key,
+    // CancellationToken ct)
+    // {
+    //     return _db.OrderIdempotencyRequest
+    //         .AsNoTracking()
+    //         .SingleOrDefaultAsync(
+    //             x => x.UserId == userId && x.Key == key,
+    //             ct);
+    // }
 }

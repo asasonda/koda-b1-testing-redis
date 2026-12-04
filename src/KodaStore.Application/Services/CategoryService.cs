@@ -50,19 +50,6 @@ public sealed class CategoryService : ICategoryService
             return new(CategoryCreateStatus.Conflict, Detail: "Product berubah oleh request lain.");
 
         }
-        // ArgumentNullException.ThrowIfNull(request);
-        // if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 30)
-        //     throw new ArgumentException("Nama kategori wajib diisi (maksimal 30 karakter).");
-        // if (request.ProductCodes is null || request.ProductCodes.Count is < 1 or > 20)
-        //     throw new ArgumentException("Pilih antara 1 sampai 20 produk.");
-
-        // var codes = request.ProductCodes.Select(s => (s ?? string.Empty).Trim().ToUpperInvariant())
-        //     .ToArray();
-        // if (codes.Any(s => string.IsNullOrWhiteSpace(s) || s.Length > 30)
-        //     || codes.Distinct(StringComparer.Ordinal).Count() != codes.Length)
-        //     throw new ArgumentException("ProductCode tidak valid atau duplikat.");
-
-        // return _repository.CreateWithProductAsync(request.Name.Trim(), codes, ct);
     }
 
     private static (string Name, string[] Codes) ValidateAndNormalize(CreateCategoryWithProductsRequest request)

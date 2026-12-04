@@ -116,20 +116,6 @@ public sealed class IdentityAuthService(UserManager<AppUser> user, AppDbContext 
             ]);
         }
 
-        // if (!identityResult.Succeeded)
-        // {
-        //     var error = identityResult.Errors.ToArray();
-
-        //     var isDuplicate = error.Any(error => error.Code is "DuplicateEmail" or "DuplicateUsername");
-
-        //     if (isDuplicate)
-        //     {
-        //         return new RegisterResult(RegisterStatus.DuplicateEmail, null, ["Email sudah terdaftar"]);
-        //     }
-        //     return new RegisterResult(RegisterStatus.ValidationError,
-        //     null,
-        //     error.Select(error => error.Description).ToArray());
-        // }
         var roles = await _user.GetRolesAsync(user);
 
         var response = new AuthUserResponse(

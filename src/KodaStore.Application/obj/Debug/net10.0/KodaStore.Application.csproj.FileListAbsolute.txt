@@ -45,3 +45,4 @@ D:\koda\NetCore\koda-b1-study-logging\src\KodaStore.Application\obj\Debug\net10.
 D:\koda\NetCore\koda-b1-study-logging\src\KodaStore.Application\obj\Debug\net10.0\refint\KodaStore.Application.dll
 D:\koda\NetCore\koda-b1-study-logging\src\KodaStore.Application\obj\Debug\net10.0\KodaStore.Application.pdb
 D:\koda\NetCore\koda-b1-study-logging\src\KodaStore.Application\obj\Debug\net10.0\ref\KodaStore.Application.dll
+D:\koda\NetCore\koda-b1-study-logging\src\KodaStore.Application\obj\Debug\net10.0\KodaStore.Application.sourcelink.json
