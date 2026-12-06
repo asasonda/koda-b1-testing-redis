@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5231
+@baseUrl = http://localhost:5111
 
 ### TEST 1 full
 GET {{baseUrl}}/api/v1/products/search

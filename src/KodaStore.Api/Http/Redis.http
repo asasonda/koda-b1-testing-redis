@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:5111
+
+### Test Redis
+GET {{baseUrl}}/api/dev/redis-test
+Accept: application/json
+
+### GET Product
+GET {{baseUrl}}/api/v1/products/P001
+Accept: application/json
+
+### Update
+PUT {{baseUrl}}/api/v1/products/PR001
+Accept: application/json
+Content-Type: application/json
+
+{
+  "productCode": "P001",
+  "name": "Product 1",
+  "price": 11000.00,
+  "stock": 20,
+  "category": "Screen"
+}

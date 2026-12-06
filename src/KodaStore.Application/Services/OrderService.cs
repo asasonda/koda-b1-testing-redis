@@ -49,7 +49,19 @@ public sealed class OrderService : IOrderService
         return _repository.CreateAsync(request, ct);
     }
 
-    public Task<OrderDetailResponse?> GetByIdAsync(long id, CancellationToken ct) => _repository.GetByIdAsync(id, ct);
+    public async Task<OrderDetailResponse?> GetByIdAsync(long id, CancellationToken ct)
+    {
+        _logger.LogDebug("Order id : {OrderId}", id);
+        var order = await _repository.GetByIdAsync(id, ct);
+        if (order is null)
+        {
+            _logger.LogInformation("Order {OrderId} not found", id);
+            return null;
+        }
+        _logger.LogInformation("Order {OrderId}, Success {Order.Status}", order.OrderId, order.Status);
+
+        return order;
+    }
 
     public Task<IReadOnlyList<OrderSummaryResponse>> GetPageAsync(int page, int size, CancellationToken ct)
     {

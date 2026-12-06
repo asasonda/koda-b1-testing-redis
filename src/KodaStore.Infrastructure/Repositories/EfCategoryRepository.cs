@@ -11,12 +11,10 @@ namespace KodaStore.Application.Repositories;
 public sealed class EfCategoryRepository : ICategoryRepository
 {
     private readonly AppDbContext _db;
-    // private readonly ILogger<EfCategoryRepository> _logger;
 
     public EfCategoryRepository(AppDbContext db)
     {
         _db = db;
-        // _logger = logger;
     }
 
     public Task<bool> ExistsByNameAsync(string name, CancellationToken ct)
@@ -58,9 +56,7 @@ public sealed class EfCategoryRepository : ICategoryRepository
             Convert.ToBase64String(state.RowVersion));
     }
 
-    public async Task<CategoryAssignStatus> AssignProductCompareAndSwapAsync(
-        string productCode, int newCategoryId, int? expectedCategoryId,
-        CancellationToken ct)
+    public async Task<CategoryAssignStatus> AssignProductCompareAndSwapAsync(string productCode, int newCategoryId, int? expectedCategoryId,CancellationToken ct)
     {
         var newCategory = await _db.Categories.AsNoTracking()
             .Where(c => c.CategoryId == newCategoryId)

@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5231
+@baseUrl = http://localhost:5111
 
 
 ### TEST 1 — LOGIN CUSTOMER
@@ -12,15 +12,14 @@ Content-Type: application/json
   "password": "QWErTYU1!"
 }
 
-
-### TEST 2 — PERIKSA ROLE CUSTOMER DARI JWT
+### TEST 2 — berdasarkan role
 
 GET {{baseUrl}}/api/v1/auth/me
 Accept: application/json
 Authorization: Bearer {{loginCustomer.response.body.$.accessToken}}
 header = csrf-token: asdasdqweqwe
 
-### TEST 3 — LOGIN ADMIN
+### TEST 3 — login admin
 
 # @name loginAdmin
 POST {{baseUrl}}/api/v1/auth/login
@@ -50,9 +49,7 @@ Content-Type: application/json
 
 
 
-
-
-### TEST 4 — PERIKSA ROLE ADMIN DARI JWT
+### TEST 4 — role admin
 
 GET {{baseUrl}}/api/v1/auth/me
 Accept: application/json

@@ -41,7 +41,7 @@ services:
       ConnectionStrings__Redis: "redis:6379,password=${REDIS_PASSWORD},abortConnect=false"
       Redis__InstanceName: "KodaStore:"
     ports:
-      - "127.0.0.1:${API_PORT:-5231}:9099"
+      - "127.0.0.1:${API_PORT:-5111}:9099"
     depends_on:
       redis:
         condition: service_healthy

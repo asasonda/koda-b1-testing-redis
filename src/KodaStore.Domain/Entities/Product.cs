@@ -13,10 +13,8 @@ public sealed class Product
     public string? Description { get; private set; }
     public int? CategoryId { get; private set; }
 
-    // BARU: navigation property; namanya dibedakan dari Category string lama.
     public Category? CategoryEntity { get; private set; }
 
-    // BARU: token konkurensi SQL Server untuk mendeteksi lost update.
     public byte[] RowVersion { get; private set; } = [];
     public ICollection<OrderItem> OrderItems { get; private set; } = new List<OrderItem>();
 
@@ -64,8 +62,6 @@ public sealed class Product
     public void AssignCategory(Category category)
     {
         ArgumentNullException.ThrowIfNull(category);
-        // if (category.CategoryId <= 0)
-        //     throw new InvalidOperationException("Simpan Category terlebih dahulu agar dapat CategoryId");
 
         CategoryId = category.CategoryId;
         CategoryEntity = category;

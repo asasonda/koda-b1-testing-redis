@@ -2,18 +2,21 @@
 using KodaStore.Domain.Entities;
 using KodaStore.Application.Repositories;
 using Microsoft.Extensions.Logging;
+using KodaStore.Application.Abstractions.Persistence;
 
 namespace KodaStore.Application.Services;
 
 public sealed class ProductService : IProductService
 {
     private readonly IProductRepository _repository;
+    private readonly ICacheService _cache;
     private readonly ILogger<ProductService> _logger;
 
-    public ProductService(IProductRepository repository, ILogger<ProductService> logger)
+    public ProductService(IProductRepository repository, ILogger<ProductService> logger, ICacheService cache)
     {
         _repository = repository;
         _logger = logger;
+        _cache = cache;
     }
     public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
@@ -28,23 +31,18 @@ public sealed class ProductService : IProductService
         return products.Select(ProductResponse.FromModel).ToArray();
     }
 
-    public async Task<ProductResponse?> GetByCodeAsync(
-        string productCode,
-        CancellationToken cancellationToken)
+    public Task<ProductResponse?> GetByCodeAsync(string productCode, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(productCode)
-            || productCode.Trim().Length > 30)
+        var normalizedCode = productCode.Trim().ToUpperInvariant();
+        var cacheKey = $"product:{normalizedCode}";
+        return _cache.GetOrCreateAsync<ProductResponse>(cacheKey, async token =>
         {
-            return null;
-        }
+            var product = await _repository.GetByCodeAsync(normalizedCode, token);
+            return product is null ? null :
+                ProductResponse.FromModel(product);
 
-        var product = await _repository.GetByCodeAsync(
-            productCode,
-            cancellationToken);
-
-        return product is null
-            ? null
-            : ProductResponse.FromModel(product);
+        },
+        TimeSpan.FromMinutes(2), ct);
     }
 
     public async Task<ProductResponse?> CreateAsync(
@@ -72,7 +70,6 @@ public sealed class ProductService : IProductService
         UpdateProductRequest request,
         CancellationToken cancellationToken)
     {
-        _logger.LogDebug("update product {ProductCode}", productCode);
         var product = new Product(
             productCode,
             request.Name,
@@ -83,24 +80,28 @@ public sealed class ProductService : IProductService
         var updated = await _repository.TryUpdateAsync(
             product,
             cancellationToken);
-
+        var normalizedCode = productCode.Trim().ToUpperInvariant();
+        await _cache.RemoveAsync($"product: {normalizedCode}");
         return updated
             ? ProductResponse.FromModel(product)
             : null;
     }
 
-    public Task<bool> DeleteAsync(
+
+    public async Task<bool> DeleteAsync(
         string productCode,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(productCode)
-            || productCode.Trim().Length > 30)
+        if (string.IsNullOrWhiteSpace(productCode) || productCode.Trim().Length > 30)
         {
-            return Task.FromResult(false);
+            return false;
         }
 
-        return _repository.TryDeleteAsync(
-            productCode,
-            cancellationToken);
+        var deleted = await _repository.TryDeleteAsync(productCode, cancellationToken);
+        if (!deleted) return false;
+
+        var normalizedCode = productCode.Trim().ToUpperInvariant();
+        await _cache.RemoveAsync($"product: {normalizedCode}");
+        return true;
     }
 }

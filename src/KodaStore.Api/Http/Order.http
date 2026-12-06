@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5231
+@baseUrl = http://localhost:5111
 
 ### 1. List Order: Pagination
 Get {{baseUrl}}/api/v1/orders?page=1&pageSize=10
